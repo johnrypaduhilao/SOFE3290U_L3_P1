@@ -37,6 +37,8 @@ Part 2 of this lab (Jenkins) continues from where this part ends.
 
 **You do not install anything on your own computer for this lab.** Every command is typed in **Cloud Shell**, a Linux terminal that Google gives you inside the browser. It already has `gcloud`, `kubectl`, `docker`, `git` and a MySQL client.
 
+**About the sample outputs.** The outputs shown in this manual are examples. Your names, IDs, addresses and times will be different, and you may see more or fewer lines. Do not match the text line by line. Look for the sign that the step worked, which the step tells you (for example `Running`, `Ready` or an external IP).
+
 Each step ends with a **Checkpoint**. Your TA looks at these during the lab session to follow your progress. The marking is described in [RUBRIC.md](RUBRIC.md).
 
 ### Group work
@@ -122,7 +124,7 @@ Things to know about Cloud Shell:
 
 * Files in your home folder (`~`) are kept between sessions.
 * The session closes after about 40 minutes without activity. Reopen it with the same button. **Variables you set with `NAME=value` are gone after that**, so the manual tells you when to set them again.
-* The **Open Editor** button above the terminal opens a text editor for your files. **Open Terminal** brings you back.
+* The **Open Editor** button above the terminal opens a text editor for your files. **Open Terminal** brings you back. In some versions of Cloud Shell the button is called **Close Editor** instead.
 * The **three-dot menu** above the terminal has **Upload** and **Download**, to move files between your computer and Cloud Shell.
 
 > **Checkpoint 1:** Cloud Shell is open and `gcloud config get-value project` prints your project ID.
@@ -220,7 +222,7 @@ Before deploying your own application, you practise with an image that already e
     kubectl get deployments
     kubectl get pods
     ```
-    Expected output (the pod has a new name, because it is a new pod):
+    Example output (the pod has a new name, because it is a new pod; your names and times will differ):
     ```text
     NAME               READY   UP-TO-DATE   AVAILABLE   AGE
     mysql-deployment   1/1     1            1           2m17s
@@ -247,6 +249,8 @@ Before deploying your own application, you practise with an image that already e
     `kubectl exec` runs a command inside a pod. `-it` makes it interactive, so you can type. Everything after `--` is the command to run: `mysql`, with the user `root` (`-u`, with no space before the name) and a password prompt (`-p`). Paste the generated password and press Enter. **Nothing appears on screen while you type or paste a password.** That is normal.
 
     You are now at a `mysql>` prompt.
+
+    > **Tip:** copy only the text after `GENERATED ROOT PASSWORD: `, with no space before or after it, and paste it once. Nothing shows on screen while you paste; that is normal. If you see `Access denied`, the login failed and you are still in Cloud Shell, not in MySQL. Run the `kubectl exec` command again and paste the password again. Do not go on to step 8 until you see the `mysql>` prompt.
 8. Change the root password to one of your choice:
     ```sql
     ALTER USER 'root'@'localhost' IDENTIFIED BY '<new-password>';
@@ -316,7 +320,7 @@ In Step 3 you typed several commands and fixed a mistake by hand. If you had to 
     cd ~
     git clone <this repository's URL>
     ```
-    This manual assumes the folder it creates is called `SOFE3290U-Lab3-Part1`. If yours has a different name, use that name in the commands.
+    This manual assumes the folder it creates is called `SOFE3290U_L3_P1`. If yours has a different name, use that name in the commands.
 2. Read [MySQL/mysql-deploy.yaml](MySQL/mysql-deploy.yaml). It describes the same deployment as Step 3, with the settings that were missing:
     ```yaml
     apiVersion: apps/v1
@@ -361,7 +365,7 @@ In Step 3 you typed several commands and fixed a mistake by hand. If you had to 
     * `containerPort: 3306` is the port the container listens on.
 3. Create the deployment from the file:
     ```sh
-    cd ~/SOFE3290U-Lab3-Part1/MySQL
+    cd ~/SOFE3290U_L3_P1/MySQL
     kubectl create -f mysql-deploy.yaml
     ```
 4. Read [MySQL/mysql-service.yaml](MySQL/mysql-service.yaml):
@@ -456,13 +460,13 @@ The folder [BinaryCalculatorWebapp](BinaryCalculatorWebapp) contains the web app
 
 1. Put your group's names on the application. Open the file in the Cloud Shell editor:
     ```sh
-    cloudshell edit ~/SOFE3290U-Lab3-Part1/BinaryCalculatorWebapp/src/main/java/com/ontariotechu/sofe3290U/BinaryController.java
+    cloudshell edit ~/SOFE3290U_L3_P1/BinaryCalculatorWebapp/src/main/java/com/ontariotechu/sofe3290U/BinaryController.java
     ```
     Find this line near the top, replace the text between the quotation marks with the full name and student ID of every group member, and save (Ctrl+S):
     ```java
     private static final String STUDENT = "Your Name, your student ID";
     ```
-    Click **Open Terminal** to go back.
+    Click **Open Terminal** (or **Close Editor**, if that is the button you see) to go back.
 2. Read the [Dockerfile](BinaryCalculatorWebapp/Dockerfile) in the same folder. It has two parts, called stages:
     ```dockerfile
     # Stage 1: build the war file with Maven and JDK 25
@@ -491,7 +495,11 @@ The folder [BinaryCalculatorWebapp](BinaryCalculatorWebapp) contains the web app
     | `ENTRYPOINT [...]` | The command that runs when a container starts: `java -jar /app.war` |
 
     Why two stages? Cloud Shell has an older Java than this project needs, so the build is done inside a container that has the right one. It also keeps the final image small.
-3. Create a place to store the image. In **Artifact Registry**, create a Docker repository called **sofe3290u**:
+3. Check that Cloud Shell still knows your project. Look at the prompt: your project ID should be in brackets at the end, like `(<your-project-id>)`. If it is not there, Cloud Shell has restarted and forgotten the project. Set it again with your own project ID:
+    ```sh
+    gcloud config set project <your-project-id>
+    ```
+    Then create a place to store the image. In **Artifact Registry**, create a Docker repository called **sofe3290u**:
     ```sh
     gcloud artifacts repositories create sofe3290u \
       --repository-format=docker \
@@ -516,16 +524,19 @@ The folder [BinaryCalculatorWebapp](BinaryCalculatorWebapp) contains the web app
     ```
 7. Build the image. The dot at the end means "use the Dockerfile in this folder". The name after `-t` is the repository path, the image name, and a tag `v1` for "version 1".
     ```sh
-    cd ~/SOFE3290U-Lab3-Part1/BinaryCalculatorWebapp
+    cd ~/SOFE3290U_L3_P1/BinaryCalculatorWebapp
     docker build -t $REPO_PATH/binarycalculator:v1 .
     ```
-    The first build takes a few minutes, because Docker downloads the two base images and Maven downloads its libraries. In the output you will find the same lines you saw in Lab 2, and the name of your image at the end:
+    The first build takes a few minutes, because Docker downloads the two base images and Maven downloads its libraries. The output is long and looks different from one Cloud Shell to another, so do not compare it line by line. The build worked if:
+
+    * the first line ends with `FINISHED`, and
+    * there is no line that starts with `ERROR`, and
+    * near the end there is a line with the name of your image:
+
     ```text
-    [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
-    [INFO] BUILD SUCCESS
-    ...
-    naming to us-central1-docker.pkg.dev/<your-project-id>/sofe3290u/binarycalculator:v1 done
+    naming to us-central1-docker.pkg.dev/<your-project-id>/sofe3290u/binarycalculator:v1
     ```
+    If a test fails, the build stops with an `ERROR` line at the `RUN mvn -B clean package` step, and no image is made.
 8. Send ("push") the image to Artifact Registry:
     ```sh
     docker push $REPO_PATH/binarycalculator:v1
@@ -579,14 +590,14 @@ The folder [BinaryCalculatorWebapp](BinaryCalculatorWebapp) contains the web app
 ## Step 7: Design task
 Now deploy **your own** version of the application, the one you finished in the Lab 2 design task (with `*`, `&` and `|`), and do it with YAML files instead of commands.
 
-1. **Bring your Lab 2 code into Cloud Shell.** Replace the `src` folder in `~/SOFE3290U-Lab3-Part1/BinaryCalculatorWebapp` with the `src` folder of your finished Lab 2 project. Keep the `pom.xml`, `Dockerfile` and `.dockerignore` that are already there. Two ways to do it:
+1. **Bring your Lab 2 code into Cloud Shell.** Replace the `src` folder in `~/SOFE3290U_L3_P1/BinaryCalculatorWebapp` with the `src` folder of your finished Lab 2 project. Keep the `pom.xml`, `Dockerfile` and `.dockerignore` that are already there. Two ways to do it:
     * Use **Upload** in the three-dot menu above the terminal and choose your `src` folder, then move it into place. Or:
     * `git clone` your own Lab 2 repository in Cloud Shell and copy its `src` folder with `cp -r`.
 
     Your group's names and student IDs must still be in `BinaryController.java`.
 2. **Build and push a second version of the image**, with the tag `v2`:
     ```sh
-    cd ~/SOFE3290U-Lab3-Part1/BinaryCalculatorWebapp
+    cd ~/SOFE3290U_L3_P1/BinaryCalculatorWebapp
     docker build -t $REPO_PATH/binarycalculator:v2 .
     docker push $REPO_PATH/binarycalculator:v2
     ```
@@ -596,14 +607,16 @@ Now deploy **your own** version of the application, the one you finished in the 
     kubectl delete deployment binarycalculator-deployment
     kubectl delete service binarycalculator-service
     ```
-4. **Write two YAML files** of your own, in a new folder `~/SOFE3290U-Lab3-Part1/BinaryCalculator-yaml`:
+4. **Write two YAML files** of your own, in a new folder `~/SOFE3290U_L3_P1/BinaryCalculator-yaml`:
     * `binarycalculator-deploy.yaml`: a Deployment called `binarycalculator-deployment` that runs **2 replicas** of your `v2` image on container port 8080.
     * `binarycalculator-service.yaml`: a LoadBalancer Service called `binarycalculator-service` on port 8080 that sends traffic to those pods.
 
     Use the two MySQL files as a model. Think about which lines must change: the names, the labels, the image, the port, the number of replicas, and the `env` section (your application needs none). A YAML file cannot read the `$REPO_PATH` variable, so write the full image path in it; `echo $REPO_PATH` shows it.
+
+    You need these two files in your GitHub repository later. To copy a file from Cloud Shell to your own computer, use the three-dot menu and **Download**, or run `cloudshell download <file-name>` in the folder where the file is.
 5. **Deploy with your files:**
     ```sh
-    cd ~/SOFE3290U-Lab3-Part1/BinaryCalculator-yaml
+    cd ~/SOFE3290U_L3_P1/BinaryCalculator-yaml
     kubectl apply -f binarycalculator-deploy.yaml
     kubectl apply -f binarycalculator-service.yaml
     kubectl get deployments,pods,services
@@ -622,10 +635,10 @@ Now deploy **your own** version of the application, the one you finished in the 
 ## Step 8: Clean up
 Do this **after** your TA has seen your live demo and asked the questions, and you have taken all your screenshots. If you finish the lab at home, leave everything running until your lab session. The cluster uses your free credit for as long as it exists, so do not start many days early.
 
-1. Save your work. Download your two YAML files from Cloud Shell (three-dot menu, **Download**) and put them in your GitHub repository (see [Deliverables](#deliverables)).
+1. Save your work. Download your two YAML files from Cloud Shell (three-dot menu, **Download**, or `cloudshell download <file-name>`) and put them in your GitHub repository (see [Deliverables](#deliverables)).
 2. Delete the deployment and the service:
     ```sh
-    cd ~/SOFE3290U-Lab3-Part1/BinaryCalculator-yaml
+    cd ~/SOFE3290U_L3_P1/BinaryCalculator-yaml
     kubectl delete -f binarycalculator-deploy.yaml
     kubectl delete -f binarycalculator-service.yaml
     ```
@@ -735,10 +748,13 @@ Being honest here does not cost marks. Your TA may ask any of you to explain any
 
 ## Troubleshooting
 
+> **Note:** this list only covers errors that came up while this lab was being prepared. Every machine can have its own problems. Always work with your group to solve the issue.
+
 | What you see | Likely cause and fix |
 | --- | --- |
 | `The connection to the server localhost:8080 was refused` when running `kubectl` | Cloud Shell restarted and `kubectl` no longer knows your cluster. Run `gcloud container clusters get-credentials sofe3290u --zone=us-central1-a`. |
 | `gcloud` asks you to pick a project, or says the project is `(unset)` | Run `gcloud config set project <your-project-id>`. |
+| `Failed to find attribute [project]` or `The [repository] resource is not properly specified` | Cloud Shell restarted and forgot your project, so the project ID is missing from the prompt. Run `gcloud config set project <your-project-id>`, then run the command again. If you had already set `REPO_PATH`, set it again too. |
 | The cluster cannot be created: not enough resources, or quota exceeded | Use another zone (for example `us-east1-b`) in both commands of Step 2, or use `--num-nodes=2`. |
 | Pod status `CrashLoopBackOff` or `Error` | The program in the container stops with an error. Read it with `kubectl logs <pod-name>`. |
 | Pod status `ImagePullBackOff` or `ErrImagePull` | Kubernetes cannot download the image. Run `kubectl describe pod <pod-name>` and read the Events at the bottom. Usual causes: a typing mistake in the image path or tag, the image was not pushed (Step 5.8), or the permission from Step 5.6 is missing. |
@@ -750,4 +766,5 @@ Being honest here does not cost marks. Your TA may ask any of you to explain any
 | `docker build` stops with `BUILD FAILURE` | A test failed or the code does not compile. Scroll up to the first `[ERROR]` line. Fix the code as you did in Lab 2. |
 | `error: error parsing ...yaml` or `error converting YAML to JSON` | The indentation in your YAML file is wrong, or it contains a tab. The message gives a line number. Compare with the MySQL files. |
 | `ERROR 2003 (HY000): Can't connect to MySQL server` | The pod is not `Running` yet, or the IP is wrong. Check `kubectl get pods` and `kubectl get service`. |
-| `ERROR 1045 (28000): Access denied for user` | Wrong user or password, or a space after `-u`, `-p` or `-h`. |
+| `ERROR 1045 (28000): Access denied for user` | Wrong user or password, or a space after `-u`, `-p` or `-h`. For the generated root password in Step 3, copy only the text after `GENERATED ROOT PASSWORD: ` from the log of the **new** pod, and paste it once. After this error you are back in Cloud Shell, so run the login command again. |
+| `-bash: ALTER: command not found` (or `show`, `create`, `select`) | You typed an SQL command in Cloud Shell. SQL commands only work at the `mysql>` prompt. Log in to MySQL first, and check that the login did not end with `Access denied`. |
