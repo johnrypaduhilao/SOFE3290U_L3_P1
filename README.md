@@ -46,6 +46,7 @@ By this lab you already have your group. You do this lab with the same group.
 
 * The lab opens **one week before your lab session**. Work on it with your group during that week and finish it by the end of your lab session.
 * Marking is done in person during your lab session. **A student who is not there in person does not get a mark for this lab.**
+* If you cannot attend the lab, tell any of the TAs before the lab session and give the reason. If it is an emergency, contact the instructor as soon as you can.
 * Your code goes in a GitHub repository. It is either **public**, or **private with all three TAs added as collaborators** (see [Deliverables](#deliverables)). Everyone in the group must have commits in it. Commits made after the lab session are not counted.
 * Your report is a **Google Doc**. Everyone in the group must have edits in its version history.
 * Use one Google Cloud account and one project for the whole lab, so the project ID is the same in every screenshot.
@@ -671,7 +672,7 @@ Your group hands in these things **by the end of your lab session**:
 | Your own answer to one question from your TA | 3 | Each student |
 | **Total** | **10** | |
 
-**A student who is not there in person does not get a mark for this lab**, even if the group finished it.
+**A student who is not there in person does not get a mark for this lab**, even if the group finished it. If you cannot attend, see [Group work](#group-work) for what to do.
 
 ### GitHub repository
 Your repository is one of these:

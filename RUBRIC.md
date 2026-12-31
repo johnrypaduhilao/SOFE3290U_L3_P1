@@ -28,6 +28,7 @@ A written answer that is there but weak only loses its own points.
 
 - The lab opens one week before your lab session and is finished by the end of your lab session.
 - Marking is done in person during your lab session. **A student who is not there in person does not get a mark for this lab.**
+- If you cannot attend the lab, tell any of the TAs before the lab session and give the reason. If it is an emergency, contact the instructor as soon as you can.
 - The code is in a GitHub repository that is **public**, or **private with all three TAs added as collaborators**. Every group member has commits in it. Commits made after the lab session are not counted.
 - The report is a **Google Doc**, shared with your TA as Editor. Every group member has edits in its version history.
 - **A student with no commits or no edit history gets 0 points for this lab.**
@@ -147,7 +148,7 @@ One row per group.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | | | | | | | |
 
-One row per student. A student's total is the group points plus their own answer. It is 0 if the student was not there in person, has no commits, or has no edit history, or if a hard requirement (AI-use record, written answers) is missing.
+One row per student. A student's total is the group points plus their own answer. It is 0 if the student was not there in person (unless the instructor decided otherwise), has no commits, or has no edit history, or if a hard requirement (AI-use record, written answers) is missing.
 
 | Group | Student | There in person | Has commits | Has edit history | Answer (3) | Total (10) |
 | --- | --- | --- | --- | --- | --- | --- |
