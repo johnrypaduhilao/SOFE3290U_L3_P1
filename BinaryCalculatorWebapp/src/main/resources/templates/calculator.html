@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Binary Calculator</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <style>
+        table {
+            border: 1px solid black;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        input[type="button"], input[type="submit"] {
+            width: 100%;
+            padding: 20px 40px;
+            background-color: green;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+        }
+
+        input[type="text"], select {
+            padding: 20px 30px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 5px;
+            border: 2px solid black;
+        }
+
+        .student {
+            text-align: center;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+<form action="/" method="post">
+    <table id="calcu">
+        <tr>
+            <td colspan="2"><input type="text" id="operand1" name="operand1" th:value="${operand1}" onfocus="focusFun(false)" readonly></td>
+            <td colspan="1">
+                <select id="operator" name="operator" onchange="oper(this.value)">
+                    <option value="+">+</option>
+                    <option value="*">*</option>
+                    <option value="|">|</option>
+                    <option value="&amp;">&amp;</option>
+                    <option value=" " hidden selected="selected"> </option>
+                </select>
+            </td>
+            <td colspan="2"><input type="text" id="operand2" name="operand2" onfocus="focusFun(true)" readonly></td>
+        </tr>
+        <tr>
+            <td colspan="1"><input type="button" value="0" onclick="dis('0')"></td>
+            <td colspan="1"><input type="button" value="1" onclick="dis('1')"></td>
+            <td colspan="1"></td>
+            <td colspan="1"><input type="button" value="C" onclick="clr()"></td>
+            <td colspan="1"><input type="button" value="CE" onclick="clrOne()"></td>
+        </tr>
+        <tr>
+            <td colspan="1"><input type="button" value="+" onclick="oper('+')"></td>
+            <td colspan="1"><input type="button" value="*" onclick="oper('*')"></td>
+        </tr>
+        <tr>
+            <td colspan="1"><input type="button" value="|" onclick="oper('|')"></td>
+            <td colspan="1"><input type="button" value="&amp;" onclick="oper('&amp;')"></td>
+            <td colspan="1"></td>
+            <td><input type="submit" value="=" accesskey="="></td>
+        </tr>
+    </table>
+</form>
+<p class="student" th:text="${student}"></p>
+<script th:inline="javascript">
+    // true when the next digit goes to the second number
+    var x = [[${operand1Focused}]];
+</script>
+<script>
+    function focusFun(val) {
+        x = val;
+    }
+
+    // add a digit to the number that is being typed
+    function dis(val) {
+        if (x) {
+            document.getElementById("operand2").value += val;
+        } else {
+            document.getElementById("operand1").value += val;
+        }
+    }
+
+    // choose the operator and move on to the second number
+    function oper(val) {
+        document.getElementById("operator").value = val;
+        x = true;
+    }
+
+    // C: clear the second number, then the operator, then the first number
+    function clr() {
+        if (x) {
+            if (document.getElementById("operand2").value == "") {
+                x = false;
+                if (document.getElementById("operator").value == " ") {
+                    document.getElementById("operand1").value = "";
+                } else {
+                    document.getElementById("operator").value = " ";
+                }
+            } else {
+                document.getElementById("operand2").value = "";
+            }
+        } else {
+            document.getElementById("operand1").value = "";
+        }
+    }
+
+    // CE: remove the last digit
+    function clrOne() {
+        var box = document.getElementById(x ? "operand2" : "operand1");
+        box.value = box.value.slice(0, -1);
+    }
+</script>
+</body>
+</html>
